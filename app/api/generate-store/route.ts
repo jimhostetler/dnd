@@ -23,12 +23,14 @@ export async function POST(request: NextRequest) {
     // Generate store content using GPT-4
     const storeContent = await generateStoreContent(formData)
 
-    // Generate shopkeeper image using DALL-E
-    const shopkeeperImageUrl = await generateShopkeeperImage(
-      storeContent.shopkeeper,
-      formData.storeType,
-      formData.location
-    )
+    // Image generation disabled to avoid API costs
+    // To enable, uncomment the lines below and comment out the empty string
+    // const shopkeeperImageUrl = await generateShopkeeperImage(
+    //   storeContent.shopkeeper,
+    //   formData.storeType,
+    //   formData.location
+    // )
+    const shopkeeperImageUrl = ''
 
     return NextResponse.json({
       ...storeContent,

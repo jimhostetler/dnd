@@ -5,10 +5,12 @@ A web application that generates unique fantasy stores for your Dungeons & Drago
 ## Features
 
 - 🏪 **Customizable Store Generation**: Choose store type, location, price range, and more
-- 👤 **AI-Generated Shopkeepers**: Create unique shopkeeper characters with AI-generated portraits
+- 👤 **AI-Generated Shopkeepers**: Create unique shopkeeper characters (image generation currently disabled)
 - 📜 **Dynamic Item Lists**: Generate 5-20 items with proper D&D 5e pricing and rarity
 - 🎨 **Beautiful Fantasy UI**: Parchment-style interface with medieval theming
 - 💾 **Export to Markdown**: Save your generated stores for easy reference
+
+> **Note**: AI image generation is currently disabled to avoid API costs. Shopkeeper portraits will show a placeholder. To enable image generation, see the "Enable Image Generation" section below.
 
 ## Store Types
 
@@ -87,15 +89,34 @@ A web application that generates unique fantasy stores for your Dungeons & Drago
 ## API Costs
 
 This application uses OpenAI's API which incurs costs:
-- **GPT-4 Turbo**: ~$0.01-0.03 per store generation
-- **DALL-E 3**: ~$0.04 per image (1024x1024)
-- **Total per generation**: ~$0.05-0.07
+- **GPT-4 Turbo**: ~$0.01-0.03 per store generation (currently active)
+- **DALL-E 3**: ~$0.04 per image (currently disabled)
+- **Current cost per generation**: ~$0.01-0.03 (text only)
 
 Monitor your usage at [OpenAI's usage dashboard](https://platform.openai.com/usage).
 
+## Enable Image Generation
+
+Image generation is currently disabled to save on API costs. To enable DALL-E 3 image generation:
+
+1. Open `app/api/generate-store/route.ts`
+2. Find the lines around line 26-33
+3. Comment out the line: `const shopkeeperImageUrl = ''`
+4. Uncomment the lines:
+   ```typescript
+   const shopkeeperImageUrl = await generateShopkeeperImage(
+     storeContent.shopkeeper,
+     formData.storeType,
+     formData.location
+   )
+   ```
+5. Save the file and restart your dev server
+
+**Cost with images enabled**: ~$0.05-0.07 per store generation
+
 ## Midjourney Integration
 
-Currently, the app uses DALL-E 3 for image generation. To use Midjourney instead:
+To use Midjourney instead of DALL-E for image generation:
 
 1. Midjourney doesn't have an official public API, but you can use third-party services like:
    - [midjourney-api](https://github.com/erictik/midjourney-api)
