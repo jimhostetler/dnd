@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
-import OpenAI from 'openai'
+// import OpenAI from 'openai'
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-})
+// const openai = new OpenAI({
+//   apiKey: process.env.OPENAI_API_KEY,
+// })
 
 interface StoreFormData {
   storeName: string
@@ -48,70 +48,30 @@ export async function POST(request: NextRequest) {
 }
 
 async function generateStoreContent(formData: StoreFormData) {
-  const prompt = `You are a creative Dungeon Master creating a unique fantasy store for a D&D campaign.
+  // Mock data - OpenAI integration commented out
+  // To re-enable, uncomment the OpenAI import and client above, and replace this function
 
-Generate a store based on these requirements:
-- Store Type: ${formData.storeType}
-- Location: ${formData.location}
-- Price Range: ${formData.priceRange}
-- Shopkeeper Race: ${formData.shopkeeperRace}
-- Shopkeeper Personality: ${formData.shopkeeperPersonality}
-- Number of Items: ${formData.numberOfItems}
-${formData.additionalDetails ? `- Additional Details: ${formData.additionalDetails}` : ''}
-${formData.storeName ? `- Store Name: ${formData.storeName}` : '- Generate an appropriate store name'}
-
-Create a JSON response with the following structure:
-{
-  "storeName": "Creative store name",
-  "description": "2-3 paragraphs describing the store's appearance, atmosphere, and history",
-  "shopkeeper": {
-    "name": "Shopkeeper's name (appropriate for their race)",
-    "race": "The race (match the input)",
-    "personality": "2-3 sentences describing their personality and mannerisms"
-  },
-  "items": [
-    {
-      "name": "Item name",
-      "type": "Item category (weapon, armor, potion, scroll, adventuring gear, etc.)",
-      "rarity": "Common/Uncommon/Rare/Very Rare/Legendary",
-      "price": "Price in D&D currency (e.g., '50 gp', '100 sp')",
-      "description": "1-2 sentences describing the item and any special features"
-    }
-  ]
-}
-
-Important guidelines:
-- Make items appropriate for the store type and price range
-- Distribute item rarities appropriately (more common items, fewer rare/legendary)
-- Include creative and unique items, not just standard PHB items
-- Make the store description immersive and detailed
-- Price items according to D&D 5e guidelines and the specified price range
-- Give the shopkeeper a memorable personality quirk
-
-Return ONLY the JSON, no additional text.`
-
-  const completion = await openai.chat.completions.create({
-    model: 'gpt-4-turbo-preview',
-    messages: [
-      {
-        role: 'system',
-        content: 'You are a creative D&D content generator. Always respond with valid JSON only.',
-      },
-      {
-        role: 'user',
-        content: prompt,
-      },
-    ],
-    response_format: { type: 'json_object' },
-    temperature: 0.9,
-  })
-
-  const content = completion.choices[0].message.content
-  if (!content) {
-    throw new Error('No content generated')
+  const mockItems = []
+  for (let i = 0; i < formData.numberOfItems; i++) {
+    mockItems.push({
+      name: `Sample Item ${i + 1}`,
+      type: formData.storeType,
+      rarity: ['Common', 'Uncommon', 'Rare'][i % 3],
+      price: `${(i + 1) * 10} gp`,
+      description: `A fine ${formData.storeType.toLowerCase()} item from ${formData.location}.`
+    })
   }
 
-  return JSON.parse(content)
+  return {
+    storeName: formData.storeName || `The ${formData.shopkeeperRace}'s ${formData.storeType}`,
+    description: `A ${formData.priceRange.toLowerCase()} ${formData.storeType.toLowerCase()} shop located in ${formData.location}. The store has a cozy atmosphere and is filled with various wares. ${formData.additionalDetails || ''}`,
+    shopkeeper: {
+      name: `${formData.shopkeeperRace} Shopkeeper`,
+      race: formData.shopkeeperRace,
+      personality: `A ${formData.shopkeeperPersonality.toLowerCase()} ${formData.shopkeeperRace.toLowerCase()} who runs the shop with dedication.`
+    },
+    items: mockItems
+  }
 }
 
 function generateMidjourneyPrompt(
@@ -119,7 +79,7 @@ function generateMidjourneyPrompt(
   storeType: string,
   location: string
 ): string {
-  // Create a detailed Midjourney v6 prompt optimized for fantasy character portraits
+  // Create a detailed Midjourney v7 prompt optimized for fantasy character portraits
   const personalityDescriptors = shopkeeper.personality.toLowerCase()
 
   // Extract key personality traits for visual representation
@@ -142,7 +102,7 @@ function generateMidjourneyPrompt(
     visualTraits = 'expressive face, detailed features'
   }
 
-  const midjourneyPrompt = `portrait of a ${shopkeeper.race} shopkeeper, ${visualTraits}, standing behind the counter of a ${storeType} shop in a ${location}, fantasy D&D character art, detailed face and clothing, medieval fantasy setting, warm atmospheric lighting, shop interior background with ${storeType} merchandise visible, intricate details, professional fantasy illustration, artstation quality --ar 1:1 --style raw --v 6.1`
+  const midjourneyPrompt = `${shopkeeper.race} shopkeeper portrait, ${visualTraits}, behind counter of ${storeType} shop, ${location} setting, fantasy D&D character art, detailed face and clothing, medieval fantasy, warm atmospheric lighting, shop interior with ${storeType} merchandise, intricate details, professional fantasy illustration --ar 1:1 --v 7`
 
   return midjourneyPrompt
 }
