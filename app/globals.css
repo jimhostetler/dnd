@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gradient-to-br from-amber-50 to-orange-100 min-h-screen;
+  }
+}
+
+@layer components {
+  .fantasy-border {
+    @apply border-4 border-double border-medieval;
+  }
+
+  .parchment-bg {
+    @apply bg-parchment shadow-lg;
+  }
+
+  .fantasy-input {
+    @apply w-full px-4 py-2 border-2 border-medieval-dark rounded bg-parchment-dark focus:outline-none focus:ring-2 focus:ring-medieval;
+  }
+
+  .fantasy-button {
+    @apply px-6 py-3 bg-medieval text-white font-bold rounded-lg hover:bg-medieval-dark transition-colors shadow-md;
+  }
+
+  .fantasy-label {
+    @apply block text-medieval-dark font-semibold mb-2;
+  }
+}
