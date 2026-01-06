@@ -23,20 +23,19 @@ export async function POST(request: NextRequest) {
     // Generate store content using GPT-4
     const storeContent = await generateStoreContent(formData)
 
-    // Image generation disabled to avoid API costs
-    // To enable, uncomment the lines below and comment out the empty string
-    // const shopkeeperImageUrl = await generateShopkeeperImage(
-    //   storeContent.shopkeeper,
-    //   formData.storeType,
-    //   formData.location
-    // )
-    const shopkeeperImageUrl = ''
+    // Generate Midjourney prompt for manual image generation
+    const midjourneyPrompt = generateMidjourneyPrompt(
+      storeContent.shopkeeper,
+      formData.storeType,
+      formData.location
+    )
 
     return NextResponse.json({
       ...storeContent,
       shopkeeper: {
         ...storeContent.shopkeeper,
-        imageUrl: shopkeeperImageUrl,
+        imageUrl: '',
+        midjourneyPrompt: midjourneyPrompt,
       },
     })
   } catch (error) {
@@ -115,25 +114,59 @@ Return ONLY the JSON, no additional text.`
   return JSON.parse(content)
 }
 
-async function generateShopkeeperImage(
+function generateMidjourneyPrompt(
   shopkeeper: { name: string; race: string; personality: string },
   storeType: string,
   location: string
-): Promise<string> {
-  try {
-    const imagePrompt = `A fantasy portrait of a ${shopkeeper.race} shopkeeper in a ${storeType} store. ${shopkeeper.personality}. Medieval fantasy art style, detailed character portrait, warm lighting, standing behind a counter with relevant merchandise in the background. Located in a ${location} setting. Digital art, high quality, D&D character art style.`
+): string {
+  // Create a detailed Midjourney v6 prompt optimized for fantasy character portraits
+  const personalityDescriptors = shopkeeper.personality.toLowerCase()
 
-    const response = await openai.images.generate({
-      model: 'dall-e-3',
-      prompt: imagePrompt,
-      n: 1,
-      size: '1024x1024',
-      quality: 'standard',
-    })
-
-    return response.data[0].url || ''
-  } catch (error) {
-    console.error('Error generating image:', error)
-    return '' // Return empty string if image generation fails
+  // Extract key personality traits for visual representation
+  let visualTraits = ''
+  if (personalityDescriptors.includes('friendly') || personalityDescriptors.includes('jovial')) {
+    visualTraits = 'warm smile, welcoming expression, bright eyes'
+  } else if (personalityDescriptors.includes('grumpy') || personalityDescriptors.includes('irritable')) {
+    visualTraits = 'furrowed brow, stern expression, intense gaze'
+  } else if (personalityDescriptors.includes('mysterious') || personalityDescriptors.includes('secretive')) {
+    visualTraits = 'hooded, shadowy lighting, enigmatic smile'
+  } else if (personalityDescriptors.includes('eccentric') || personalityDescriptors.includes('quirky')) {
+    visualTraits = 'wild hair, unusual accessories, animated expression'
+  } else if (personalityDescriptors.includes('greedy')) {
+    visualTraits = 'calculating eyes, sly grin, counting coins'
+  } else if (personalityDescriptors.includes('wise')) {
+    visualTraits = 'weathered face, knowing eyes, calm demeanor'
+  } else if (personalityDescriptors.includes('nervous') || personalityDescriptors.includes('paranoid')) {
+    visualTraits = 'wide eyes, fidgeting hands, anxious expression'
+  } else {
+    visualTraits = 'expressive face, detailed features'
   }
+
+  const midjourneyPrompt = `portrait of a ${shopkeeper.race} shopkeeper, ${visualTraits}, standing behind the counter of a ${storeType} shop in a ${location}, fantasy D&D character art, detailed face and clothing, medieval fantasy setting, warm atmospheric lighting, shop interior background with ${storeType} merchandise visible, intricate details, professional fantasy illustration, artstation quality --ar 1:1 --style raw --v 6.1`
+
+  return midjourneyPrompt
 }
+
+// Kept for reference if you want to re-enable automatic DALL-E generation
+// async function generateShopkeeperImage(
+//   shopkeeper: { name: string; race: string; personality: string },
+//   storeType: string,
+//   location: string
+// ): Promise<string> {
+//   try {
+//     const imagePrompt = `A fantasy portrait of a ${shopkeeper.race} shopkeeper in a ${storeType} store. ${shopkeeper.personality}. Medieval fantasy art style, detailed character portrait, warm lighting, standing behind a counter with relevant merchandise in the background. Located in a ${location} setting. Digital art, high quality, D&D character art style.`
+//
+//     const response = await openai.images.generate({
+//       model: 'dall-e-3',
+//       prompt: imagePrompt,
+//       n: 1,
+//       size: '1024x1024',
+//       quality: 'standard',
+//     })
+//
+//     return response.data[0].url || ''
+//   } catch (error) {
+//     console.error('Error generating image:', error)
+//     return '' // Return empty string if image generation fails
+//   }
+// }

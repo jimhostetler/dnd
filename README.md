@@ -81,10 +81,15 @@ A web application that generates unique fantasy stores for your Dungeons & Drago
 
 3. Review the generated content:
    - Store description and atmosphere
-   - Shopkeeper portrait and details
+   - Shopkeeper details with Midjourney prompt
    - Complete item inventory with prices and descriptions
 
-4. Export to Markdown for easy saving and sharing
+4. (Optional) Generate shopkeeper image:
+   - Copy the Midjourney prompt
+   - Generate image in Midjourney
+   - Upload the image to your store
+
+5. Export to Markdown for easy saving and sharing
 
 ## API Costs
 
@@ -114,30 +119,43 @@ Image generation is currently disabled to save on API costs. To enable DALL-E 3 
 
 **Cost with images enabled**: ~$0.05-0.07 per store generation
 
-## Midjourney Integration
+## Using Midjourney for Shopkeeper Images
 
-To use Midjourney instead of DALL-E for image generation:
+The app automatically generates optimized Midjourney v6.1 prompts for each shopkeeper! Here's how to use them:
 
-1. Midjourney doesn't have an official public API, but you can use third-party services like:
-   - [midjourney-api](https://github.com/erictik/midjourney-api)
-   - [Midjourney API by thenextleg](https://www.thenextleg.io/)
+### Workflow:
 
-2. Modify `app/api/generate-store/route.ts`:
-   - Replace the `generateShopkeeperImage` function
-   - Integrate your chosen Midjourney API service
-   - Update environment variables accordingly
+1. **Generate your store** - The app creates all store details including a tailored Midjourney prompt
+2. **Copy the prompt** - Click the "Copy Prompt" button to copy the Midjourney prompt to your clipboard
+3. **Create in Midjourney** - Paste the prompt into Midjourney (Discord, web, or app)
+4. **Upload the image** - Once generated, click "Upload Image" and select your Midjourney creation
+5. **Done!** - The image displays in your store, and the prompt disappears
 
-3. Example modification:
-   ```typescript
-   async function generateShopkeeperImage(...) {
-     // Replace DALL-E code with Midjourney API call
-     const response = await midjourneyClient.imagine({
-       prompt: imagePrompt,
-       // Midjourney-specific options
-     })
-     return response.imageUrl
-   }
-   ```
+### Prompt Features:
+
+The generated prompts include:
+- Character race and visual traits based on personality
+- Store type and location context
+- Optimized parameters for Midjourney v6.1 (`--ar 1:1 --style raw --v 6.1`)
+- Professional fantasy art style direction
+- Detailed background elements matching the store
+
+### Example Generated Prompt:
+
+```
+portrait of a dwarf shopkeeper, warm smile, welcoming expression, bright eyes,
+standing behind the counter of a weapons shop in a city, fantasy D&D character art,
+detailed face and clothing, medieval fantasy setting, warm atmospheric lighting,
+shop interior background with weapons merchandise visible, intricate details,
+professional fantasy illustration, artstation quality --ar 1:1 --style raw --v 6.1
+```
+
+### Tips:
+
+- You can edit the prompt before using it in Midjourney if you want specific changes
+- Try generating multiple variations in Midjourney to pick your favorite
+- The "Replace Image" button lets you swap images anytime
+- Uploaded images are stored locally in your browser session
 
 ## Customization
 

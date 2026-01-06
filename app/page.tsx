@@ -23,6 +23,7 @@ export interface GeneratedStore {
     race: string
     personality: string
     imageUrl: string
+    midjourneyPrompt?: string
   }
   items: Array<{
     name: string
